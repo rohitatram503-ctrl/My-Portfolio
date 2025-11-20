@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Rohit Atram — Multi-Role 3D Portfolio</title>
+
+  <style>
+    /* =====================================================
+       COLOR MODE SYSTEM (Light + Dark with CSS Variables)
+       ===================================================== */
+    :root {
+      color-scheme: light;
+      --bg: #FAFBFC;
+      --card: #ffffff;
+      --text: #0f1724;
+      --muted: #6b7280;
+      --glass: rgba(15,23,36,0.06);
+
+      /* Accents */
+      --web-accent: #6366F1;
+      --data-accent: #14B8A6;
+      --mkt-accent: #F59E0B;
+      --sales-accent: #EF4444;
+    }
+
+    /* Dark mode overrides */
+    :root.dark {
+      color-scheme: dark;
+      --bg: #0e1525;
+      --card: #111b31;
+      --text: #e5ecff;
+      --muted: #8893a7;
+      --glass: rgba(255,255,255,0.06);
+    }
+
+    /* ================================
+       Reset & Essentials
+       ================================ */
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin:0; padding:0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: var(--bg);
+      color: var(--text);
+      transition: background 0.4s ease, color 0.4s ease;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    /* ===============================
+       Layout containers
+       =============================== */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* ===============================
+       Header
+       =============================== */
+    header {
+      display:flex; justify-content:space-between; align-items:center;
+      padding:10px 0;
+    }
+    .logo {
+      font-weight:700;
+      font-size:1.15rem;
+    }
+    .nav { display:flex; gap:14px; }
+    .nav a {
+      padding:8px 10px;
+      border-radius:8px;
+      font-weight:600;
+      color:var(--muted);
+    }
+    .nav a:hover { background:var(--glass); color:var(--text); }
+
+    /* Dark mode toggle button */
+    .theme-toggle {
+      cursor:pointer;
+      width:38px;
+      height:38px;
+      border-radius:50%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      border:1px solid var(--glass);
+      transition: background .3s;
+    }
+    .theme-toggle:hover { background:var(--glass); }
+
+    .icon {
+      font-size:1.2rem;
+      pointer-events:none;
+    }
+
+    /* ===============================
+       Hero
+       =============================== */
+    .hero {
+      margin-top: 20px;
+      display:grid;
+      grid-template-columns: 1fr 420px;
+      gap:30px;
+      align-items:center;
+    }
+    @media(max-width:950px){
+      .hero { grid-template-columns:1fr; }
+    }
+    .intro h1 { font-size:2rem; margin:0 0 .5rem 0; }
+    .intro p { color:var(--muted); max-width:55ch; }
+
+    .cta {
+      display:inline-block;
+      margin-top:14px;
+      padding:10px 14px;
+      border-radius:10px;
+      background:linear-gradient(90deg, var(--web-accent), #a78bfa);
+      color:white;
+      font-weight:700;
+    }
+
+    /* ===============================
+       3D CUBE
+       =============================== */
+    .scene{ perspective:900px; width:100%; max-width:420px; margin:auto; }
+    .cube-wrap {
+      height:420px;
+      display:flex; align-items:center; justify-content:center;
+    }
+    .cube {
+      width:220px; height:220px;
+      transform-style:preserve-3d;
+      transition: transform 900ms cubic-bezier(.2,.9,.25,1);
+      cursor:pointer;
+    }
+    .face {
+      position:absolute;
+      width:220px; height:220px;
+      border-radius:14px;
+      display:flex; align-items:center; justify-content:center;
+      color:white;
+      font-weight:700;
+      font-size:1.1rem;
+      box-shadow:0 10px 20px rgba(0,0,0,0.1);
+      backface-visibility:hidden;
+      transition: transform .2s;
+    }
+
+    .face:hover {
+      transform: translateY(-6px);
+    }
+
+    /* face colors */
+    .f-front  { background:var(--web-accent); transform: translateZ(110px); }
+    .f-back   { background:var(--data-accent); transform: rotateY(180deg) translateZ(110px); }
+    .f-right  { background:var(--mkt-accent); transform: rotateY(90deg) translateZ(110px); }
+    .f-left   { background:var(--sales-accent); transform: rotateY(-90deg) translateZ(110px); }
+    .f-top    { background:#0001; transform: rotateX(90deg) translateZ(110px); }
+    .f-bottom { background:#0002; transform: rotateX(-90deg) translateZ(110px); }
+
+    /* ===============================
+       Role Panel
+       =============================== */
+    .panel {
+      margin-top:28px;
+      background:var(--card);
+      padding:20px;
+      border-radius:14px;
+      box-shadow:0 10px 28px rgba(0,0,0,0.08);
+      transition:.3s ease;
+    }
+    .hidden { opacity:0; transform: translateY(6px); pointer-events:none; }
+
+    .role-header {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:14px;
+    }
+    .tabs { display:flex; gap:10px; }
+    .tab {
+      padding:8px 12px;
+      border-radius:10px;
+      color:var(--muted);
+    }
+    .tab[aria-selected="true"] {
+      background:var(--glass);
+      color:var(--text);
+    }
+
+    .content-grid {
+      display:grid;
+      grid-template-columns:1fr 300px;
+      gap:20px;
+    }
+    @media(max-width:900px){
+      .content-grid{ grid-template-columns:1fr; }
+    }
+
+    .card {
+      background:var(--card);
+      padding:14px;
+      border-radius:10px;
+      border:1px solid var(--glass);
+      box-shadow:0 4px 10px rgba(0,0,0,0.04);
+      transition:.3s;
+    }
+
+    .project-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fill, minmax(160px,1fr));
+      gap:12px;
+    }
+    .project {
+      background:var(--glass);
+      padding:10px;
+      border-radius:10px;
+    }
+
+    /* Contact form */
+    .contact input,
+    .contact textarea {
+      width:100%;
+      padding:10px;
+      background:transparent;
+      border:1px solid var(--glass);
+      border-radius:8px;
+      color:var(--text);
+    }
+    .contact button {
+      background:var(--web-accent);
+      color:white;
+      padding:10px 14px;
+      border:0;
+      border-radius:8px;
+      margin-top:8px;
+      cursor:pointer;
+      font-weight:700;
+    }
+
+    footer{
+      text-align:center;
+      margin:36px 0;
+      color:var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================
+       HEADER w/ DARK MODE BUTTON
+       ============================ -->
+  <div class="container">
+    <header>
+      <div class="logo">Rohit Atram</div>
+
+      <div style="display:flex; gap:12px; align-items:center;">
+        <nav class="nav">
+          <a href="#" onclick="scrollTop()">Home</a>
+          <a onclick="setRole('web')">Web Designer</a>
+          <a onclick="setRole('data')">Data Analyst</a>
+          <a onclick="setRole('mkt')">Marketing</a>
+          <a onclick="setRole('sales')">Sales</a>
+        </nav>
+
+        <!-- THEME TOGGLE BUTTON -->
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle Dark Mode">
+          <span id="theme-icon" class="icon">🌙</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ============================
+         HERO SECTION
+         ============================ -->
+    <section class="hero">
+      <div class="intro">
+        <h1>Welcome </h1>
+        <p>Explore the minimal, modern 3D portfolio designed for multiple professional roles. Choose a face from the 3D cube to view information about Web Design, Data Analytics, Marketing, or Sales.</p>
+
+        <button class="cta" onclick="setRole('web')">Start with Web Design</button>
+      </div>
+
+      <!-- 3D Cube -->
+      <aside class="scene">
+        <div class="cube-wrap">
+          <div id="cube" class="cube" tabindex="0">
+            <div class="face f-front" data-role="web">Web Designer</div>
+            <div class="face f-back" data-role="data">Data Analyst</div>
+            <div class="face f-right" data-role="mkt">Marketing</div>
+            <div class="face f-left" data-role="sales">Sales</div>
+            <div class="face f-top"></div>
+            <div class="face f-bottom"></div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ============================
+         DYNAMIC ROLE PANEL
+         ============================ -->
+    <section id="panel" class="panel hidden">
+      <div class="role-header">
+        <div>
+          <div id="role-name" style="font-weight:700; font-size:1.3rem;">Role Title</div>
+          <div id="role-sub" style="color:var(--muted); margin-top:4px;">Role subtitle here</div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab" role="tab" aria-selected="true" onclick="setTab('about')" data-tab="about">About</button>
+          <button class="tab" role="tab" aria-selected="false" onclick="setTab('projects')" data-tab="projects">Projects</button>
+          <button class="tab" aria-selected="false" onclick="setTab('skills')" data-tab="skills">Skills</button>
+          <button class="tab" aria-selected="false" onclick="setTab('contact')" data-tab="contact">Contact</button>
+        </div>
+      </div>
+
+      <div class="content-grid">
+        <div id="main-content" class="card" style="min-height:160px;"></div>
+
+        <aside class="card" id="side-info">Side Info</aside>
+      </div>
+    </section>
+
+    <footer>© 2025 Rohit Atram • Minimal Multi-Role 3D Portfolio</footer>
+  </div>
+
+  <!-- ============================
+       MAIN JAVASCRIPT
+       ============================ -->
+  <script>
+    /********************************************
+     * DARK MODE SYSTEM
+     ********************************************/
+    const root = document.documentElement;
+    const themeIcon = document.getElementById("theme-icon");
+
+    function loadTheme(){
+      const saved = localStorage.getItem("theme");
+      if(saved === "dark"){
+        root.classList.add("dark");
+        themeIcon.textContent = "☀️";
+      }
+    }
+    loadTheme();
+
+    function toggleTheme(){
+      const isDark = root.classList.toggle("dark");
+      themeIcon.textContent = isDark ? "☀️" : "🌙";
+      localStorage.setItem("theme", isDark ? "dark" : "light");
+    }
+
+    /********************************************
+     * ROLE CONTENT DATA
+     ********************************************/
+    const ROLES = {
+      web: {
+        name:"Web Designer",
+        sub:"UI/UX • Wireframes • Visual Identity",
+        about:`<p>I create visually appealing and highly usable interfaces. I focus on clarity, typographic rhythm, and strong information hierarchy.</p>`,
+        projects:[
+          {title:"UI Kit",desc:"Complete design system"},
+          {title:"Brand Website",desc:"Minimal Webflow prototype"}
+        ],
+        skills:["Figma","UI/UX","CSS","Prototyping","Branding"],
+        contact:`Email: <a href="mailto:rohit.web@example.com">rohit.web@example.com</a>`
+      },
+      data: {
+        name:"Data Analyst",
+        sub:"Insights • Dashboards • Visualization",
+        about:`<p>I transform raw data into meaningful stories. Skilled in SQL, Python, and BI visualization.</p>`,
+        projects:[
+          {title:"KPI Dashboard",desc:"Real-time BI dashboard"},
+          {title:"Customer Segments",desc:"Clustering analysis"}
+        ],
+        skills:["SQL","Python","BI Tools","Excel","ETL"],
+        contact:`Email: <a href="mailto:rohit.data@example.com">rohit.data@example.com</a>`
+      },
+      mkt: {
+        name:"Marketing Planner",
+        sub:"Growth • Campaigns • Branding",
+        about:`<p>I plan campaigns and content strategies rooted in user psychology and analytics.</p>`,
+        projects:[
+          {title:"Product Launch",desc:"Full strategy + assets"},
+          {title:"Brand Calendar",desc:"Content programming"}
+        ],
+        skills:["SEO","Content Strategy","Analytics","Copywriting"],
+        contact:`Email: <a href="mailto:rohit.mkt@example.com">rohit.mkt@example.com</a>`
+      },
+      sales: {
+        name:"Sales Analyst",
+        sub:"Forecasting • Reporting • CRM",
+        about:`<p>I help optimize pipelines and forecast revenue with data-driven strategies.</p>`,
+        projects:[
+          {title:"Sales Forecast",desc:"Predictive modeling"},
+          {title:"CRM Optimization",desc:"Pipeline cleanup"}
+        ],
+        skills:["Excel","CRM","Forecasting","Dashboards"],
+        contact:`Email: <a href="mailto:rohit.sales@example.com">rohit.sales@example.com</a>`
+      }
+    };
+
+    let currentRole = null;
+    let currentTab = "about";
+
+    function setRole(role){
+      currentRole = role;
+
+      // rotate cube
+      rotateCube(role);
+
+      // show panel
+      document.getElementById("panel").classList.remove("hidden");
+
+      // populate header
+      document.getElementById("role-name").textContent = ROLES[role].name;
+      document.getElementById("role-sub").textContent = ROLES[role].sub;
+
+      // load default tab
+      setTab("about");
+      document.getElementById("panel").scrollIntoView({behavior:"smooth"});
+    }
+
+    function setTab(tab){
+      currentTab = tab;
+
+      // visual
+      document.querySelectorAll(".tab").forEach(t => {
+        t.setAttribute("aria-selected", t.dataset.tab === tab ? "true":"false");
+      });
+
+      // populate content
+      const role = ROLES[currentRole];
+      const main = document.getElementById("main-content");
+      const side = document.getElementById("side-info");
+
+      if(tab === "about"){
+        main.innerHTML = role.about;
+        side.innerHTML = `<strong>${role.name}</strong><br>${role.sub}`;
+      }
+      else if(tab === "projects"){
+        main.innerHTML = `<div class='project-grid'>` +
+          role.projects.map(p => `<div class='project'><strong>${p.title}</strong><div>${p.desc}</div></div>`).join("") +
+          `</div>`;
+        side.innerHTML = `Latest ${role.name} Work`;
+      }
+      else if(tab === "skills"){
+        main.innerHTML = role.skills.map(s => `<span class="project" style="display:inline-block; margin:4px;">${s}</span>`).join("");
+        side.innerHTML = `Tools used by ${role.name}`;
+      }
+      else if(tab === "contact"){
+        main.innerHTML = `<div class='contact'><p>${role.contact}</p><textarea placeholder='Message...'></textarea><br><button>Send</button></div>`;
+        side.innerHTML = `Contact ${role.name}`;
+      }
+    }
+
+    /********************************************
+     * Cube Rotation
+     ********************************************/
+    const cube = document.getElementById("cube");
+
+    const ROT = {
+      web:{x:0,y:0},
+      data:{x:0,y:180},
+      mkt:{x:0,y:90},
+      sales:{x:0,y:-90},
+    };
+
+    function rotateCube(role){
+      const r = ROT[role];
+      cube.style.transform = `rotateX(${r.x}deg) rotateY(${r.y}deg)`;
+    }
+
+    // Click faces
+    document.querySelectorAll(".face").forEach(face=>{
+      face.onclick = ()=> setRole(face.dataset.role);
+    });
+
+    // Scroll to top
+    function scrollTop(){ window.scrollTo({top:0,behavior:"smooth"}); }
+  </script>
+</body>
+</html>
